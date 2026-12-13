@@ -332,6 +332,32 @@ img{max-width:100%;height:auto}
 .tools>details:nth-child(3)>summary{grid-column:3}
 .tools>details:first-child>summary{grid-column:1}
 .tools>details[open]{grid-column:1/-1}
+
+/* ===== P0 练习模式（给妈妈自己练）===== */
+.practice{margin-top:20px;padding:18px 16px 20px;background:var(--paper);border-radius:var(--r-md);border:1px solid var(--line,#E7DDD2)}
+.practice[hidden]{display:none}
+.practice .pHead{display:flex;align-items:baseline;gap:8px;margin-bottom:4px}
+.practice .pHead b{font-size:var(--t-2);color:var(--ink)}
+.practice .pHead span{font-size:var(--t-1);color:var(--ink2);margin-left:auto}
+.practice .pTip{font-size:var(--t-1);color:var(--ink2);line-height:1.6;margin:0 0 16px}
+.practice .pStage{text-align:center;padding:14px 0 8px;min-height:132px}
+.practice .pNum{font-size:var(--t-1);color:var(--ink2);letter-spacing:1px}
+.practice .pEn{font-family:var(--f-serif);font-size:21px;line-height:1.5;color:var(--ink);margin:16px 0;overflow-wrap:anywhere}
+.practice .pEn.mask{color:transparent;position:relative;cursor:default}
+.practice .pEn.mask::after{content:"点「揭晓」看英文";position:absolute;left:0;right:0;top:0;color:var(--ink3);font-family:var(--f-sans);font-size:var(--t-2)}
+.practice .pCn{font-size:var(--t-2);color:var(--ink2);margin:0 0 4px}
+.practice .pPlay{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:8px 16px;margin:6px 0 0;background:var(--accent-soft);color:var(--accent-ink);border:0;border-radius:999px;font:inherit;font-size:var(--t-2);cursor:pointer}
+.practice .pPlay svg{flex:none}
+.practice .pActs{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.practice .pActs button{flex:1 1 120px;min-height:48px;border-radius:var(--r-md);font:inherit;font-size:var(--t-2);cursor:pointer;border:1px solid var(--accent);background:var(--paper);color:var(--accent-ink)}
+.practice .pActs button.yes{background:var(--accent-deep);border-color:var(--accent-deep);color:#fff}
+.practice .pDone{text-align:center;padding:18px 0 6px}
+.practice .pDone .big{font-family:var(--f-serif);font-size:26px;color:var(--ink)}
+.practice .pDone .sub{font-size:var(--t-2);color:var(--ink2);line-height:1.8;margin:10px 0 16px}
+.practice .pDone button{min-height:48px;padding:0 28px;border:0;border-radius:var(--r-md);background:var(--accent-deep);color:#fff;font:inherit;font-size:var(--t-2);cursor:pointer}
+.practice .pBar{height:4px;background:var(--panel);border-radius:4px;overflow:hidden;margin:0 0 8px}
+.practice .pBar i{display:block;height:100%;background:var(--accent);transition:width .25s}
+.practice .pReveal{display:block;width:100%;min-height:48px;margin-top:14px;border:1px solid var(--accent-deep);border-radius:var(--r-md);background:var(--accent-deep);color:#fff;font:inherit;font-size:var(--t-2);cursor:pointer}
 </style>
 </head>
 <body>
@@ -417,8 +443,16 @@ img{max-width:100%;height:auto}
     <div class="sheet"><div id="cards"></div></div>
     <div class="acts">
       <button type="button" id="again">换一组</button>
-      <button type="button" class="primary" id="copy">复制这 5 句</button>
+      <button type="button" class="primary" id="practiceStart">开始练习</button>
+      <button type="button" id="copy">复制这 5 句</button>
     </div>
+    <section class="practice" id="practice" hidden aria-live="polite">
+      <div class="pBar"><i id="pBarFill" style="width:0%"></i></div>
+      <div class="pHead"><b>跟读练习</b><span id="pProgress"></span></div>
+      <p class="pTip">先听，再自己把这句说一遍，然后揭晓对照。别急着看答案。</p>
+      <div class="pStage" id="pStage"></div>
+      <div id="pActsSlot"></div>
+    </section>
   </div>
 
   <div class="foot" id="foot"></div>
@@ -1091,6 +1125,138 @@ function initMobile() {
 
 var last = null;
 
+/* ===== P0 练习模式（主线用户：妈妈自己练）=====
+   逐句：听音 → 自己复述 → 揭晓 → 自评「会了 / 再来」。
+   只练当前这一组句子，不重新生成语料。统计存 saved.practice，为后续报告留数据。 */
+var PRACTICE_KEY = "practice.v1";
+var practice = null; // {rows:[], idx:0, revealed:false, known:0, again:0, againList:[]}
+
+function practiceLoad() {
+  try {
+    var raw = window.localStorage.getItem(PRACTICE_KEY);
+    if (!raw) return {days:{}};
+    var o = JSON.parse(raw);
+    return o && o.days && typeof o.days === "object" ? o : {days:{}};
+  } catch (_) { return {days:{}}; }
+}
+function practiceSave(o) {
+  try { window.localStorage.setItem(PRACTICE_KEY, JSON.stringify(o)); } catch (_) {}
+}
+function todayKey() {
+  var d = new Date();
+  return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2);
+}
+function practiceRecord(known, again) {
+  var o = practiceLoad();
+  var k = todayKey();
+  if (!o.days[k]) o.days[k] = {sessions:0, known:0, again:0};
+  o.days[k].sessions += 1;
+  o.days[k].known += known;
+  o.days[k].again += again;
+  practiceSave(o);
+}
+function startPractice() {
+  if (!last || !last.rows) return;
+  var rows = last.rows.filter(function (r) { return r && r.en; });
+  if (!rows.length) { toast("这一组没有可练的句子"); return; }
+  stopReading();
+  practice = {rows:rows, idx:0, revealed:false, known:0, again:0, againList:[]};
+  var box = byId("practice");
+  box.hidden = false;
+  renderPracticeStep();
+  box.scrollIntoView({behavior:"smooth", block:"center"});
+}
+function renderPracticeStep() {
+  if (!practice) return;
+  stopReading();
+  var p = practice;
+  var total = p.rows.length;
+  var row = p.rows[p.idx];
+  byId("pProgress").textContent = "第 " + (p.idx + 1) + " / " + total + " 句";
+  byId("pBarFill").style.width = Math.round(p.idx / total * 100) + "%";
+  var stage = byId("pStage");
+  stage.innerHTML = "";
+  stage.appendChild(el("div", "pNum", "听录音，然后自己说一遍"));
+  var play = el("button", "pPlay");
+  play.type = "button";
+  play.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg><span>播放这句</span>';
+  play.addEventListener("click", function () { speak(row.en, play); });
+  stage.appendChild(play);
+  var en = el("div", "pEn" + (p.revealed ? "" : " mask"), row.en);
+  stage.appendChild(en);
+  if (row.cn) stage.appendChild(el("div", "pCn", row.cn));
+
+  var slot = byId("pActsSlot");
+  slot.innerHTML = "";
+  if (!p.revealed) {
+    var reveal = el("button", "pReveal", "揭晓，我来说完了");
+    reveal.type = "button";
+    reveal.addEventListener("click", function () {
+      p.revealed = true; renderPracticeStep();
+    });
+    slot.appendChild(reveal);
+  } else {
+    var acts = el("div", "pActs");
+    var yes = el("button", "yes", "✓ 会了");
+    yes.type = "button";
+    yes.addEventListener("click", function () { practiceMark(true); });
+    var no = el("button", "", "↻ 再来一次");
+    no.type = "button";
+    no.addEventListener("click", function () { practiceMark(false); });
+    acts.appendChild(yes); acts.appendChild(no);
+    slot.appendChild(acts);
+  }
+}
+function practiceMark(known) {
+  var p = practice;
+  if (!p) return;
+  var row = p.rows[p.idx];
+  if (known) p.known += 1;
+  else { p.again += 1; p.againList.push(row); }
+  p.idx += 1;
+  p.revealed = false;
+  if (p.idx >= p.rows.length) renderPracticeDone();
+  else renderPracticeStep();
+}
+function renderPracticeDone() {
+  stopReading();
+  var p = practice;
+  byId("pBarFill").style.width = "100%";
+  byId("pProgress").textContent = "完成";
+  byId("practiceRecord") && byId("practiceRecord").remove();
+  practiceRecord(p.known, p.again);
+  var stage = byId("pStage");
+  stage.innerHTML = "";
+  stage.appendChild(el("div", "pNum", "这一组练完了"));
+  stage.appendChild(el("div", "big", "会了 " + p.known + " / " + p.rows.length + " 句"));
+  var sub = p.again
+    ? "有 " + p.again + " 句标了「再来」。今天先过一遍，明天更容易想起来。"
+    : "很顺，这组都过了。";
+  stage.appendChild(el("div", "sub", sub));
+  var slot = byId("pActsSlot");
+  slot.innerHTML = "";
+  var acts = el("div", "pActs");
+  if (p.again) {
+    var redo = el("button", "yes", "只练「再来」的 " + p.again + " 句");
+    redo.type = "button";
+    redo.addEventListener("click", function () {
+      practice.rows = p.againList.slice();
+      practice.idx = 0; practice.revealed = false;
+      practice.known = 0; practice.again = 0; practice.againList = [];
+      renderPracticeStep();
+    });
+    acts.appendChild(redo);
+  }
+  var close = el("button", "", "结束练习");
+  close.type = "button";
+  close.addEventListener("click", function () {
+    byId("practice").hidden = true;
+    practice = null;
+  });
+  acts.appendChild(close);
+  slot.appendChild(acts);
+}
+
 function draw() {
   var entry = {name:state.song >= 0 ? DATA.songs[state.song][0] : state.scene,
     age:state.age, variant:state.variant, result:compose()};
@@ -1197,8 +1363,10 @@ document.getElementById("go").addEventListener("click", function () {
 });
 document.getElementById("again").addEventListener("click", function () {
   state.variant = (state.variant + 1) % 6;
+  byId("practice").hidden = true; practice = null;
   draw();
 });
+document.getElementById("practiceStart").addEventListener("click", startPractice);
 document.getElementById("copy").addEventListener("click", copyAll);
 </script>
 </body>

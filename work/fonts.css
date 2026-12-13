@@ -322,3 +322,29 @@ img{max-width:100%;height:auto}
 .tools>details:nth-child(3)>summary{grid-column:3}
 .tools>details:first-child>summary{grid-column:1}
 .tools>details[open]{grid-column:1/-1}
+
+/* ===== P0 练习模式（给妈妈自己练）===== */
+.practice{margin-top:20px;padding:18px 16px 20px;background:var(--paper);border-radius:var(--r-md);border:1px solid var(--line,#E7DDD2)}
+.practice[hidden]{display:none}
+.practice .pHead{display:flex;align-items:baseline;gap:8px;margin-bottom:4px}
+.practice .pHead b{font-size:var(--t-2);color:var(--ink)}
+.practice .pHead span{font-size:var(--t-1);color:var(--ink2);margin-left:auto}
+.practice .pTip{font-size:var(--t-1);color:var(--ink2);line-height:1.6;margin:0 0 16px}
+.practice .pStage{text-align:center;padding:14px 0 8px;min-height:132px}
+.practice .pNum{font-size:var(--t-1);color:var(--ink2);letter-spacing:1px}
+.practice .pEn{font-family:var(--f-serif);font-size:21px;line-height:1.5;color:var(--ink);margin:16px 0;overflow-wrap:anywhere}
+.practice .pEn.mask{color:transparent;position:relative;cursor:default}
+.practice .pEn.mask::after{content:"点「揭晓」看英文";position:absolute;left:0;right:0;top:0;color:var(--ink3);font-family:var(--f-sans);font-size:var(--t-2)}
+.practice .pCn{font-size:var(--t-2);color:var(--ink2);margin:0 0 4px}
+.practice .pPlay{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:8px 16px;margin:6px 0 0;background:var(--accent-soft);color:var(--accent-ink);border:0;border-radius:999px;font:inherit;font-size:var(--t-2);cursor:pointer}
+.practice .pPlay svg{flex:none}
+.practice .pActs{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.practice .pActs button{flex:1 1 120px;min-height:48px;border-radius:var(--r-md);font:inherit;font-size:var(--t-2);cursor:pointer;border:1px solid var(--accent);background:var(--paper);color:var(--accent-ink)}
+.practice .pActs button.yes{background:var(--accent-deep);border-color:var(--accent-deep);color:#fff}
+.practice .pDone{text-align:center;padding:18px 0 6px}
+.practice .pDone .big{font-family:var(--f-serif);font-size:26px;color:var(--ink)}
+.practice .pDone .sub{font-size:var(--t-2);color:var(--ink2);line-height:1.8;margin:10px 0 16px}
+.practice .pDone button{min-height:48px;padding:0 28px;border:0;border-radius:var(--r-md);background:var(--accent-deep);color:#fff;font:inherit;font-size:var(--t-2);cursor:pointer}
+.practice .pBar{height:4px;background:var(--panel);border-radius:4px;overflow:hidden;margin:0 0 8px}
+.practice .pBar i{display:block;height:100%;background:var(--accent);transition:width .25s}
+.practice .pReveal{display:block;width:100%;min-height:48px;margin-top:14px;border:1px solid var(--accent-deep);border-radius:var(--r-md);background:var(--accent-deep);color:#fff;font:inherit;font-size:var(--t-2);cursor:pointer}
