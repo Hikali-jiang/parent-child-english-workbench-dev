@@ -50,6 +50,22 @@
     <div class="reportGrid" id="reportGrid"></div>
   </section>
 
+  <div class="bookBar" id="bookBar">
+    <button type="button" id="bookOpen" aria-controls="bookPanel" aria-expanded="false">
+      <span class="bbIco" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.6C10.5 5.1 8.1 4.5 4.6 4.7v13.1c3.5-.2 5.9.4 7.4 1.9 1.5-1.5 3.9-2.1 7.4-1.9V4.7c-3.5-.2-5.9.4-7.4 1.9z"/><path d="M12 6.6v13.1"/></svg></span>
+      <span class="bbText">绘本带读<span class="bbSub">翻到哪页念哪页，中文提示小字跟着</span></span>
+      <span class="bbGo" id="bookCount"></span>
+    </button>
+  </div>
+  <section class="bookPanel" id="bookPanel" hidden aria-live="polite">
+    <div class="bkTop">
+      <button type="button" class="bkBack" id="bookBack" hidden>‹ 全部主题</button>
+      <button type="button" class="bkClose" id="bookClose">收起</button>
+    </div>
+    <div id="bookList"></div>
+    <div id="bookRead" hidden></div>
+  </section>
+
   <nav class="tools" aria-label="常用入口">
     <details id="starPane"><summary>我的收藏 <span id="starCount"></span></summary>
       <div class="drawer"><div class="chips" id="stars"></div></div>
@@ -133,8 +149,48 @@
 </div>
 <div class="toast" id="toast"></div>
 
+<style id="booksCss">
+/* ===== 绘本带读（P0）=====
+   入口条走「纸面卡片」而不是 reviewBar 那种强调色描边：复习条是催办，带读是随手翻。
+   阅读页是长文，字号只用两档：英文 --t-4 一档、中文 --t-1/2 一档，靠颜色和字号分层。 */
+.bookBar{margin-top:14px}
+.bookBar button{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:11px 16px;border:0;border-radius:var(--r-md);background:var(--paper);color:var(--ink);font:inherit;text-align:left;cursor:pointer;transition:transform .16s var(--ease)}
+.bookBar button:active{transform:translateY(1px)}
+.bookBar .bbIco{flex:none;line-height:0;color:var(--accent-ink)}
+.bookBar .bbText{flex:1 1 0;min-width:0;font-size:var(--t-3);font-weight:600;line-height:1.4}
+.bookBar .bbSub{display:block;margin-top:2px;font-size:var(--t-1);font-weight:400;color:var(--ink2)}
+.bookBar .bbGo{flex:none;font-size:var(--t-1);color:var(--accent-ink);font-weight:600;white-space:nowrap}
+.bookPanel{margin-top:14px;padding:14px 16px 18px;background:var(--paper);border-radius:var(--r-md)}
+.bookPanel[hidden],#bookRead[hidden],#bookList[hidden],.bkBack[hidden]{display:none}
+.bkTop{display:flex;align-items:center;justify-content:space-between;min-height:32px;margin-bottom:2px}
+.bkTop button{border:0;background:none;padding:6px 2px;font:inherit;font-size:var(--t-1);font-weight:600;color:var(--accent-ink);cursor:pointer}
+.bkTop .bkBack{color:var(--ink2)}
+.bkTopic{display:block;width:100%;text-align:left;border:0;border-bottom:1px dashed var(--line);background:none;padding:13px 2px;font:inherit;color:var(--ink);cursor:pointer}
+.bkTopic:last-child{border-bottom:0}
+.bkTopic .bt{display:flex;align-items:baseline;gap:8px;font-size:var(--t-3);font-weight:600;line-height:1.45}
+.bkTopic .bt em{margin-left:auto;flex:none;font-style:normal;font-size:var(--t-1);font-weight:400;color:var(--ink2)}
+.bkTopic .bm{display:block;margin-top:3px;font-size:var(--t-1);color:var(--ink2)}
+/* 阅读页 */
+.bkTitle{font-family:var(--f-hand);font-weight:400;font-size:clamp(26px,7vw,30px);line-height:1.35;margin:6px 0 4px}
+.bkMeta{font-size:var(--t-1);color:var(--ink2);line-height:1.7;margin:0 0 10px}
+.bkTools{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 4px}
+.bkTools button{border:0;border-radius:999px;padding:7px 13px;font:inherit;font-size:var(--t-1);background:var(--panel);color:var(--ink);cursor:pointer}
+.bkTools button[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent-ink);font-weight:600}
+.bkPage{padding:16px 0 4px;border-top:1px dashed var(--line)}
+.bkPage:first-of-type{border-top:0;padding-top:10px}
+.bkLbl{display:inline-block;margin-bottom:2px;font-size:var(--t-1);color:var(--ink3);letter-spacing:.4px}
+.bkBody p{margin:0}
+.bkBody .e{font-family:var(--f-serif);font-size:clamp(18px,4.9vw,20px);line-height:1.72;color:var(--ink);margin:0 0 3px;overflow-wrap:break-word}
+.bkBody .e + .e{margin-top:5px}
+.bkBody .n{font-size:var(--t-2);line-height:1.65;color:var(--ink2);margin:0 0 9px}
+.bkBody .t{font-size:var(--t-1);line-height:1.7;color:var(--ink2);background:var(--panel);border-radius:var(--r-sm);padding:7px 10px;margin:2px 0 9px}
+.bkBody .t::before{content:"家长提示 · ";color:var(--accent-ink);font-weight:600}
+.bkBody.noCn .n{display:none}
+@media (max-width:400px){.bookPanel{padding:12px 13px 16px}}
+</style>
 <script>
 /*__DATA__*/
+/*__BOOKS__*/
 
 var AGE_LABEL = ["0-1 岁", "1-2 岁", "2-3 岁", "3-6 岁"];
 var TERM_CN = /[。！？!?…”"'）)】」』~～]$/;
@@ -1199,6 +1255,102 @@ function fallbackCopy(text) {
   document.body.removeChild(ta);
 }
 
+/* ===== 绘本带读（P0：第 1 项 数据契约 + 第 5/6 项 入口条与阅读页）=====
+   只读工具：点主题 → 上一页念一页 → 收起。不写 localStorage、不进复习池、
+   不进报告、不接练习，避免污染「妈妈自己练」那套统计。
+   数据来自 books.json（飞书「英语带读&拓展」11 篇归一化，见 parse_books.py）。 */
+var bookNow = -1, bookNoCn = false;
+
+function bookWords(b) {
+  var w = 0, i, j;
+  for (i = 0; i < b.pg.length; i++)
+    for (j = 0; j < b.pg[i][1].length; j++)
+      if (b.pg[i][1][j][0] === "e") w += b.pg[i][1][j][1].split(/\s+/).length;
+  return w;
+}
+function bookMins(b) { return Math.max(1, Math.round(bookWords(b) / 110)); }
+
+function renderBookList() {
+  var box = byId("bookList");
+  box.innerHTML = "";
+  for (var i = 0; i < BOOKS.b.length; i++) (function (i) {
+    var b = BOOKS.b[i];
+    var btn = el("button", "bkTopic");
+    btn.type = "button";
+    var t = el("span", "bt", b.th);
+    t.appendChild(el("em", "", b.ag));
+    btn.appendChild(t);
+    btn.appendChild(el("span", "bm", "原书 · " + b.bk + "　" + b.pg.length + " 页 · 约 " + bookMins(b) + " 分钟"));
+    btn.addEventListener("click", function () { openBookTheme(i); });
+    box.appendChild(btn);
+  })(i);
+  byId("bookCount").textContent = BOOKS.b.length + " 个主题";
+}
+
+function renderBookPages() {
+  var b = BOOKS.b[bookNow];
+  var pages = byId("bookPages");
+  pages.innerHTML = "";
+  for (var i = 0; i < b.pg.length; i++) {
+    var page = el("div", "bkPage");
+    page.appendChild(el("span", "bkLbl", b.pg[i][0]));
+    var body = el("div", "bkBody" + (bookNoCn ? " noCn" : ""));
+    for (var j = 0; j < b.pg[i][1].length; j++) {
+      var t = b.pg[i][1][j][0], s = b.pg[i][1][j][1];
+      body.appendChild(el("p", t === "e" ? "e" : t === "n" ? "n" : "t", s));
+    }
+    page.appendChild(body);
+    pages.appendChild(page);
+  }
+}
+
+function openBookTheme(i) {
+  bookNow = i;
+  var b = BOOKS.b[i];
+  byId("bookList").hidden = true;
+  byId("bookBack").hidden = false;
+  var box = byId("bookRead");
+  box.hidden = false;
+  box.innerHTML = "";
+  box.appendChild(el("h3", "bkTitle", b.th));
+  box.appendChild(el("p", "bkMeta", "原书 · " + b.bk + "　适读 " + b.ag + "　共 " + b.pg.length + " 页"));
+  var tools = el("div", "bkTools");
+  var btn = el("button", "", bookNoCn ? "中文提示已隐藏" : "隐藏中文提示");
+  btn.type = "button";
+  btn.setAttribute("aria-pressed", String(bookNoCn));
+  btn.addEventListener("click", function () {
+    bookNoCn = !bookNoCn;
+    btn.setAttribute("aria-pressed", String(bookNoCn));
+    btn.textContent = bookNoCn ? "中文提示已隐藏 · 点开" : "隐藏中文提示";
+    renderBookPages();
+  });
+  tools.appendChild(btn);
+  box.appendChild(tools);
+  var pages = el("div", "");
+  pages.id = "bookPages";
+  box.appendChild(pages);
+  renderBookPages();
+  byId("bookPanel").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function closeBookTheme() {
+  bookNow = -1;
+  byId("bookRead").hidden = true;
+  byId("bookRead").innerHTML = "";
+  byId("bookList").hidden = false;
+  byId("bookBack").hidden = true;
+}
+
+function setBookOpen(open) {
+  byId("bookPanel").hidden = !open;
+  byId("bookOpen").setAttribute("aria-expanded", String(open));
+  if (open) {
+    closeBookTheme();
+    renderBookList();
+    byId("bookPanel").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+}
+
 /* ---------- 启动 ---------- */
 buildRows();
 initMobile();
@@ -1232,6 +1384,10 @@ document.getElementById("again").addEventListener("click", function () {
 });
 document.getElementById("practiceStart").addEventListener("click", startPractice);
 document.getElementById("copy").addEventListener("click", copyAll);
+renderBookList();
+byId("bookOpen").addEventListener("click", function () { setBookOpen(byId("bookPanel").hidden); });
+byId("bookClose").addEventListener("click", function () { setBookOpen(false); });
+byId("bookBack").addEventListener("click", closeBookTheme);
 </script>
 </body>
 </html>
