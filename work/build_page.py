@@ -20,6 +20,7 @@ WORK = pathlib.Path(__file__).resolve().parent
 SKILL = WORK  # 开发副本自包含：语料就在本目录
 CORPUS = SKILL / "corpus.csv"
 BOOKS = SKILL / "books.json"   # 飞书「英语带读&拓展」归一化产物，parse_books.py 生成
+WORDS = SKILL / "words.json"   # 带读生词表（词义+音标+音频 id），build_words.py 生成
 FALLBACK = SKILL / "fallback.csv"
 OUT = WORK / "亲子口语工作台.html"
 
@@ -279,9 +280,11 @@ def main():
     # 绘本带读：books.json 缺失时给空数组，页面照常可用，只是入口条显示 0 个主题
     books = BOOKS.read_text(encoding="utf-8").strip() if BOOKS.exists() else '{"b":[]}'
     html = html.replace("/*__BOOKS__*/", "var BOOKS=" + books + ";")
+    words = WORDS.read_text(encoding="utf-8").strip() if WORDS.exists() else '{"w":{}}'
+    html = html.replace("/*__WORDS__*/", "var WORDS=" + words + ";")
     OUT.write_text(html, encoding="utf-8")
     print(f"scenes={len(scenes)} tags={len(tags)} rows={len(rows)} fallback={len(fb)}")
-    print(f"books={len(books)/1024:.0f}KB")
+    print(f"books={len(books)/1024:.0f}KB  words={len(words)/1024:.0f}KB")
     print(f"fonts={len(fonts)/1024:.0f}KB  data={len(blob)/1024:.0f}KB  "
           f"html={OUT.stat().st_size/1024:.0f}KB  -> {OUT}")
 

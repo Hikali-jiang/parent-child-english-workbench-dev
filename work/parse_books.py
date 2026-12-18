@@ -168,6 +168,10 @@ EN_FIX = {
     "crowncharley": "crown. Charley", "eelhello": "eel. Hello",
     "sealook": "sea. Look", "starfishhello": "starfish. Hello",
     "seahorsehello": "seahorse. Hello",
+    "smilingpee-ka-boo": "smiling. Peek-a-boo", "backit": "back. It",
+    "blowsthe": "blows. The", "bearlet's": "bear. Let's",
+    "arrowta-da": "arrow. Ta-da", "fishi": "fish. I",
+    "seethe": "see. The", "ths": "the", "fire trunk": "fire truck",
 }
 _FIXKEYS = sorted(EN_FIX, key=len, reverse=True)
 

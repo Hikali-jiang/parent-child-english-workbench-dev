@@ -147,6 +147,20 @@
     <div class="feedbackBox"><iframe title="写反馈" loading="lazy" src="https://my.feishu.cn/share/base/form/shrcnyMOPFvWTK0NiahvkQTzLDc"></iframe></div>
   </div>
 </div>
+<div class="wordSheet" id="wordSheet" hidden role="dialog" aria-label="查词">
+  <div class="wsMask" id="wsMask"></div>
+  <div class="wsCard">
+    <button type="button" class="wsClose" id="wsClose" aria-label="关闭">✕</button>
+    <div class="wsWord" id="wsWord"></div>
+    <div class="wsPh" id="wsPh"></div>
+    <div class="wsCn" id="wsCn"></div>
+    <div class="wsActs">
+      <button type="button" id="wsPlay">▶ 听发音</button>
+      <button type="button" id="wsAgain" class="ghost">再听一遍</button>
+    </div>
+    <div class="wsCtx" id="wsCtx"></div>
+  </div>
+</div>
 <div class="toast" id="toast"></div>
 
 <style id="booksCss">
@@ -187,10 +201,28 @@
 .bkBody .t::before{content:"家长提示 · ";color:var(--accent-ink);font-weight:600}
 .bkBody.noCn .n{display:none}
 @media (max-width:400px){.bookPanel{padding:12px 13px 16px}}
+/* 长按查词：只在带读正文生效，绝不全局禁用长按（微信「在浏览器打开」会失效） */
+.bkBody.lookup{-webkit-touch-callout:none;-webkit-user-select:none;-moz-user-select:none;-ms-user-select:none;user-select:none}
+.bkBody.lookup .w{border-bottom:1px dotted var(--accent);cursor:pointer}
+.bkBody.lookup .w.pressed{background:var(--accent-soft);border-radius:3px}
+.wordSheet{position:fixed;left:0;right:0;bottom:0;z-index:90;display:flex;justify-content:center;padding:0 12px calc(12px + env(safe-area-inset-bottom))}
+.wordSheet[hidden]{display:none}
+.wordSheet .wsMask{position:fixed;inset:0;background:rgba(44,38,32,.14);z-index:-1}
+.wordSheet .wsCard{width:100%;max-width:596px;background:var(--paper);border-radius:var(--r-lg);padding:16px 18px 14px;box-shadow:0 -6px 24px rgba(44,38,32,.12)}
+.wsClose{position:absolute;right:22px;top:14px;border:0;background:none;font:inherit;font-size:var(--t-2);color:var(--ink2);cursor:pointer;padding:4px 8px}
+.wsWord{font-family:var(--f-serif);font-size:26px;line-height:1.2;color:var(--ink);padding-right:36px;overflow-wrap:break-word}
+.wsPh{font-family:var(--f-serif);font-size:var(--t-2);color:var(--accent-ink);margin-top:2px}
+.wsCn{font-size:var(--t-3);color:var(--ink);margin-top:8px;line-height:1.6}
+.wsCtx{margin-top:8px;font-size:var(--t-1);color:var(--ink2);line-height:1.65;border-top:1px dashed var(--line);padding-top:8px}
+.wsActs{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.wsActs button{border:0;border-radius:999px;background:var(--accent-deep);color:#fff;padding:9px 16px;font:inherit;font-size:var(--t-2);font-weight:600;cursor:pointer}
+.wsActs button.ghost{background:var(--panel);color:var(--ink)}
+.wsActs button[disabled]{background:var(--panel);color:var(--ink3);cursor:default}
 </style>
 <script>
 /*__DATA__*/
 /*__BOOKS__*/
+/*__WORDS__*/
 
 var AGE_LABEL = ["0-1 岁", "1-2 岁", "2-3 岁", "3-6 岁"];
 var TERM_CN = /[。！？!?…”"'）)】」』~～]$/;
@@ -1294,10 +1326,14 @@ function renderBookPages() {
   for (var i = 0; i < b.pg.length; i++) {
     var page = el("div", "bkPage");
     page.appendChild(el("span", "bkLbl", b.pg[i][0]));
-    var body = el("div", "bkBody" + (bookNoCn ? " noCn" : ""));
+    var body = el("div", "bkBody" + (bookNoCn ? " noCn" : "") + (bookLookup ? " lookup" : ""));
     for (var j = 0; j < b.pg[i][1].length; j++) {
       var t = b.pg[i][1][j][0], s = b.pg[i][1][j][1];
-      body.appendChild(el("p", t === "e" ? "e" : t === "n" ? "n" : "t", s));
+      // 原稿里「我们来读《Funny Face》。」被切成 n/e/n 三段；
+      // 夹在中文之间且不超过 3 个词的英文按中文样式渲染，别放大成口播句。
+      if (t === "e" && s.split(/\s+/).length <= 3 && j > 0 && j < b.pg[i][1].length - 1 &&
+          b.pg[i][1][j-1][0] === "n" && b.pg[i][1][j+1][0] === "n") t = "n";
+      appendBlock(body, t, s);
     }
     page.appendChild(body);
     pages.appendChild(page);
@@ -1325,6 +1361,12 @@ function openBookTheme(i) {
     renderBookPages();
   });
   tools.appendChild(btn);
+  var wbtn = el("button", "", bookLookup ? "查词：开" : "查词：关");
+  wbtn.id = "lookupBtn";
+  wbtn.type = "button";
+  wbtn.setAttribute("aria-pressed", String(bookLookup));
+  wbtn.addEventListener("click", function () { setLookup(!bookLookup); });
+  tools.appendChild(wbtn);
   box.appendChild(tools);
   var pages = el("div", "");
   pages.id = "bookPages";
@@ -1349,6 +1391,130 @@ function setBookOpen(open) {
     renderBookList();
     byId("bookPanel").scrollIntoView({ behavior: "smooth", block: "start" });
   }
+}
+
+/* ===== 生词长按查词（只在绘本带读阅读页生效）=====
+   词义/音标来自 WORDS.w（build_words.py 从 ECDICT 裁出 + 人工校对），
+   发音是预生成 MP3，走和整句音频同一套 sharecode 拼参。 */
+var bookLookup = true;          // 带读页默认开，其它模块完全看不到
+var wordTimer = null, wordPressed = null, wordLongFired = false, wordCurrent = null;
+var wordPlayer = null;
+
+function wordKey(raw) {
+  return raw.toLowerCase().replace(/’/g, "'").replace(/^[-']+|[-']+$/g, "");
+}
+function appendBlock(body, t, s) {
+  var p = el("p", t === "e" ? "e" : t === "n" ? "n" : "t");
+  if (t === "e" && bookLookup && WORDS.w) {
+    var re = /[A-Za-z][A-Za-z'’\-]*/g, m, last = 0;
+    while ((m = re.exec(s)) !== null) {
+      if (m.index > last) p.appendChild(document.createTextNode(s.slice(last, m.index)));
+      var key = wordKey(m[0]);
+      if (WORDS.w[key]) {
+        var span = el("span", "w", m[0]);
+        span.setAttribute("data-w", key);
+        p.appendChild(span);
+      } else {
+        p.appendChild(document.createTextNode(m[0]));
+      }
+      last = re.lastIndex;
+    }
+    if (last < s.length) p.appendChild(document.createTextNode(s.slice(last)));
+  } else {
+    p.textContent = s;
+  }
+  body.appendChild(p);
+  return p;
+}
+
+function showWordSheet(span) {
+  var key = span.getAttribute("data-w");
+  var item = WORDS.w[key];
+  if (!item) return;
+  stopReading();
+  if (wordPlayer) { try { wordPlayer.pause(); } catch (_) {} }
+  wordCurrent = {w: key, ph: item[0] || "", cn: item[1] || "", aid: item[2] || ""};
+  byId("wsWord").textContent = key;
+  byId("wsPh").textContent = wordCurrent.ph;
+  byId("wsPh").hidden = !wordCurrent.ph;
+  byId("wsCn").textContent = wordCurrent.cn;
+  var page = span.closest(".bkPage");
+  var ctx = page ? Array.prototype.map.call(page.querySelectorAll(".n"), function (n) { return n.textContent; }).join(" ").slice(0, 90) : "";
+  byId("wsCtx").textContent = ctx ? "本页说法：" + ctx : "";
+  var play = byId("wsPlay"), again = byId("wsAgain");
+  var hasAudio = !!wordCurrent.aid;
+  play.disabled = !hasAudio;
+  again.disabled = !hasAudio;
+  play.textContent = hasAudio ? "▶ 听发音" : "（拟声词，无录音）";
+  byId("wordSheet").hidden = false;
+}
+
+function hideWordSheet() {
+  byId("wordSheet").hidden = true;
+  if (wordPlayer) { try { wordPlayer.pause(); } catch (_) {} wordPlayer = null; }
+  wordCurrent = null;
+}
+
+function playWordAudio() {
+  if (!wordCurrent || !wordCurrent.aid) return;
+  if (wordPlayer) { try { wordPlayer.pause(); } catch (_) {} }
+  var url = "audio/words/" + wordCurrent.aid;
+  if (url.indexOf("?") < 0) url += "?sharecode=" + encodeURIComponent(SHARE);
+  wordPlayer = new Audio();
+  wordPlayer.onerror = function () { toast("发音没加载出来，检查网络后重试"); };
+  wordPlayer.src = url;
+  var p = wordPlayer.play();
+  if (p && p.catch) p.catch(function () { toast("发音没加载出来，检查网络后重试"); });
+}
+
+/* 长按 450ms；松手不关卡片（要留时间点喇叭）。点遮罩/✕ 才关。 */
+function bindWordLongPress() {
+  var body = byId("bookRead");
+  function clear() {
+    if (wordTimer) { clearTimeout(wordTimer); wordTimer = null; }
+    if (wordPressed) { wordPressed.classList.remove("pressed"); wordPressed = null; }
+  }
+  body.addEventListener("touchstart", function (e) {
+    if (!bookLookup) return;
+    var span = e.target.closest && e.target.closest(".w");
+    if (!span || !byId("bookRead").contains(span)) return;
+    wordLongFired = false;
+    wordPressed = span;
+    span.classList.add("pressed");
+    wordTimer = setTimeout(function () {
+      wordLongFired = true;
+      span.classList.remove("pressed");
+      showWordSheet(span);
+      if (navigator.vibrate) { try { navigator.vibrate(12); } catch (_) {} }
+    }, 450);
+  }, {passive: true});
+  ["touchend", "touchcancel", "touchmove"].forEach(function (ev) {
+    body.addEventListener(ev, clear, {passive: true});
+  });
+  body.addEventListener("contextmenu", function (e) {
+    if (bookLookup && e.target.closest && e.target.closest(".w")) e.preventDefault();
+  });
+  // 桌面/测试用鼠标长按
+  body.addEventListener("mousedown", function (e) {
+    if (!bookLookup) return;
+    var span = e.target.closest && e.target.closest(".w");
+    if (!span) return;
+    wordPressed = span; span.classList.add("pressed");
+    wordTimer = setTimeout(function () { wordLongFired = true; showWordSheet(span); }, 450);
+  });
+  document.addEventListener("mouseup", clear);
+}
+
+function setLookup(on) {
+  bookLookup = on;
+  // 整页重渲染：开 → 生词包上可长按的 span；关 → 纯文本，彻底杜绝误触
+  if (bookNow >= 0) renderBookPages();
+  var btn = byId("lookupBtn");
+  if (btn) {
+    btn.textContent = on ? "查词：开" : "查词：关";
+    btn.setAttribute("aria-pressed", String(on));
+  }
+  if (!on) hideWordSheet();
 }
 
 /* ---------- 启动 ---------- */
@@ -1388,6 +1554,11 @@ renderBookList();
 byId("bookOpen").addEventListener("click", function () { setBookOpen(byId("bookPanel").hidden); });
 byId("bookClose").addEventListener("click", function () { setBookOpen(false); });
 byId("bookBack").addEventListener("click", closeBookTheme);
+bindWordLongPress();
+byId("wsClose").addEventListener("click", hideWordSheet);
+byId("wsMask").addEventListener("click", hideWordSheet);
+byId("wsPlay").addEventListener("click", playWordAudio);
+byId("wsAgain").addEventListener("click", playWordAudio);
 </script>
 </body>
 </html>

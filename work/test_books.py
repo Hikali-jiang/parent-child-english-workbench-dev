@@ -56,13 +56,44 @@ with sync_playwright() as p:
     assert pg.locator(".bkBody .e").first.inner_text().strip(), "第一块为空"
 
     # 4. 隐藏中文提示 -> n 块不可见，e/t 仍在
-    pg.locator(".bkTools button").click()
+    pg.locator(".bkTools button:first-child").click()
     pg.wait_for_timeout(200)
     assert not pg.locator(".bkBody .n").first.is_visible(), "隐藏后 n 块还可见"
     assert pg.locator(".bkBody .e").first.is_visible(), "隐藏中文把英文也藏了"
-    pg.locator(".bkTools button").click()
+    pg.locator(".bkTools button:first-child").click()
     pg.wait_for_timeout(200)
     assert pg.locator(".bkBody .n").first.is_visible(), "再点没恢复中文"
+
+    # 4b. 长按生词 -> 底部卡片（音标 + 中文 + 本页说法 + 发音按钮）
+    assert pg.locator(".bkBody .e .w").count() >= 20, "生词标记太少"
+    w = pg.locator(".bkBody .e .w").first
+    key = w.get_attribute("data-w")
+    box = w.bounding_box()
+    pg.mouse.move(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
+    pg.mouse.down()
+    pg.wait_for_timeout(600)
+    pg.mouse.up()
+    pg.wait_for_timeout(200)
+    assert pg.locator("#wordSheet").is_visible(), "长按后词卡没出现"
+    assert pg.locator("#wsWord").inner_text().strip() == key, "词卡单词不对"
+    assert pg.locator("#wsCn").inner_text().strip(), "词卡没中文"
+    assert pg.locator("#wsPh").inner_text().strip(), f"{key} 没音标"
+    assert "本页说法" in pg.locator("#wsCtx").inner_text(), "没带上下文"
+    # 播放按钮：有音频的词应可用，点了不报错
+    if not pg.locator("#wsPlay").is_disabled():
+        pg.locator("#wsPlay").click()
+        pg.wait_for_timeout(300)
+        src = pg.evaluate("() => window.wordPlayer && wordPlayer.src")
+        assert src and "sharecode=" in src, f"发音 URL 没带 sharecode: {src}"
+    pg.locator("#wsClose").click()
+    pg.wait_for_timeout(150)
+    assert pg.locator("#wordSheet").is_hidden(), "词卡没收起"
+    pg.locator("#lookupBtn").click()
+    pg.wait_for_timeout(200)
+    assert pg.locator(".bkBody .e .w").count() == 0, "关查词后还有可点词"
+    pg.locator("#lookupBtn").click()
+    pg.wait_for_timeout(200)
+    assert pg.locator(".bkBody .e .w").count() >= 20, "再开查词没恢复"
 
     # 5. 返回列表
     pg.locator("#bookBack").click()
@@ -91,5 +122,5 @@ with sync_playwright() as p:
     assert overflow <= 1, f"320px 横向溢出 {overflow}px"
 
     assert not errs, f"页面报错: {errs[:3]}"
-    print(f"✓ 带读 P0 通过：{n_theme} / 主题 {title0} 共 {n_pages} 页、英文 {n_e} 块、中文 {n_n} 块、提示 {n_t} 块；隐藏中文/返回/收起/窄屏/无污染全过")
+    print(f"✓ 带读 P0 通过：{n_theme} / 主题 {title0} 共 {n_pages} 页、英文 {n_e} 块、中文 {n_n} 块、提示 {n_t} 块；隐藏中文/长按查词(音标+词义+发音)/返回/收起/窄屏/无污染全过")
     b.close()
