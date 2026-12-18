@@ -22,6 +22,7 @@ CORPUS = SKILL / "corpus.csv"
 BOOKS = SKILL / "books.json"   # 飞书「英语带读&拓展」归一化产物，parse_books.py 生成
 WORDS = SKILL / "words.json"   # 带读生词表（词义+音标+音频 id），build_words.py 生成
 QA = SKILL / "qa.json"         # AI 问答底稿（道+法卡片+路由话术），build_qa.py 生成
+TONE = SKILL / "tone_config.json"  # 云服务 publicConfig + 语气指引，build_tone.py 生成
 FALLBACK = SKILL / "fallback.csv"
 OUT = WORK / "亲子口语工作台.html"
 
@@ -285,6 +286,9 @@ def main():
     html = html.replace("/*__WORDS__*/", "var WORDS=" + words + ";")
     qa = QA.read_text(encoding="utf-8").strip() if QA.exists() else '{"cards":[],"routes":[],"daily":3}'
     html = html.replace("/*__QA__*/", "var QA=" + qa + ";")
+    # 云服务 publicConfig（激活练习版应用后返回）+ 语气指引
+    tone = TONE.read_text(encoding="utf-8").strip() if TONE.exists() else '{"endpoint":"","publishableKey":"","tone":"","guard":""}'
+    html = html.replace("/*__TONE__*/", "var AI_CFG=" + tone + ";")
     OUT.write_text(html, encoding="utf-8")
     print(f"scenes={len(scenes)} tags={len(tags)} rows={len(rows)} fallback={len(fb)}")
     print(f"books={len(books)/1024:.0f}KB  words={len(words)/1024:.0f}KB")

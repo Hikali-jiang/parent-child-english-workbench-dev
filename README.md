@@ -120,3 +120,12 @@ curl -sL -o work/ecdict.csv https://raw.githubusercontent.com/skywind3000/ECDICT
 
 用户反馈写入飞书多维表格「自媒体｜英语启蒙 / 亲子口语工作台｜用户反馈」。
 表单：`https://my.feishu.cn/share/base/form/shrcnyMOPFvWTK0NiahvkQTzLDc`
+
+## AI 阶段 0 · 云服务（2026-12-19）
+
+- 云服务已激活并绑定**练习版应用** `wbapp_roCmyAz7jQLLJk0pP0kZxZ`（`parent-english-practice-71144`），LLM 已启用、访问模式 `anonymous`（匿名访客调用消耗账号积分）。
+- `build_tone.py` 生成 `tone_config.json`（publicConfig + 光酱语气指引 + 硬边界），由 `build_page.py` 注入页面。publicConfig 来自激活返回值，换应用要重填。
+- 语气来自 `tone_raw.json`（逐字稿原文快照，源 `QfvgdiMRlobIpbxT5HwcUKaYnpf`），`tone_guide.py` 提炼说话方式；逐字稿里导流付费手册/咨询的话术一律不进 system prompt。
+- 调用链：命中卡片 → 云端流式生成（system=语气+边界，user=底稿要点+问题）→ 失败回落本地要点；路由/兜底话术永远本地、不调模型。
+- **云端调用要求 Origin = 练习版域名**，本地 `file://` 打开自动降级为本地底稿模式（不花积分）。真实验证模型/费用需部署到练习版域名。
+- 重建链路：`python3 build_tone.py && python3 build_qa.py && python3 build_page.py && cp 亲子口语工作台.html ../`。
