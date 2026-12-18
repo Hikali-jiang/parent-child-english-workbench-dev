@@ -193,11 +193,23 @@
   </section><!-- /view lab -->
 
   <section class="view" id="viewAI" data-view="ai" hidden>
-    <div class="phPane">
-      <div class="phMark" aria-hidden="true">AI</div>
+    <div class="aiHead">
       <h2>AI 问一问</h2>
-      <p>该模块正在准备中，敬请期待</p>
+      <p class="aiLead">关于英语启蒙的观念和方法，随时问我。回答来自光酱的知识库，会标出处。</p>
+      <p class="aiQuota" id="aiQuota" role="status"></p>
     </div>
+    <div class="aiSuggested" id="aiSuggested" aria-label="大家常问"></div>
+    <div class="aiChat" id="aiChat" aria-live="polite">
+      <div class="aiWelcome" id="aiWelcome">
+        <div class="phMark" aria-hidden="true">AI</div>
+        <p>每天可免费问 3 次。想问什么，直接打在下面。</p>
+      </div>
+    </div>
+    <form class="aiCompose" id="aiForm">
+      <input id="aiInput" type="text" autocomplete="off" placeholder="比如：孩子迟迟不开口怎么办？" maxlength="120" aria-label="输入你的问题">
+      <button type="submit" id="aiSend">问一问</button>
+    </form>
+    <p class="aiScope">我只答启蒙的观念和方法。具体句子请到「启蒙实操台 · 亲子口语」取句；一对一的规划诊断需预约光酱的付费咨询；答不上来的我会建议你联系光酱本人。</p>
   </section>
 
   <section class="view" id="viewShare" data-view="share" hidden>
@@ -283,6 +295,35 @@ body.navCollapsed .navRail .navItem,body.navCollapsed .navRail .navLock{justify-
 /* 视图切换：同一时刻只显示一个 view；非当前 view 连同焦点一起让位 */
 .view[hidden],.pane[hidden]{display:none !important}
 .view,.pane{min-width:0}
+/* ===== AI 问一问 ===== */
+.aiHead h2{font-family:var(--f-hand);font-weight:400;font-size:clamp(28px,8vw,34px);color:var(--ink);margin:0 0 8px}
+@media (max-width:899px){.aiHead h2{padding-left:44px}}
+.aiLead{font-size:var(--t-2);color:var(--ink2);line-height:1.75;margin:0 0 6px}
+.aiQuota{font-size:var(--t-1);color:var(--accent-ink);background:var(--accent-soft);
+  display:inline-block;border-radius:999px;padding:5px 12px;margin:6px 0 14px}
+.aiSuggested{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.aiSuggested button{border:1px solid var(--line);border-radius:999px;background:var(--paper);
+  color:var(--ink2);font:inherit;font-size:var(--t-1);padding:8px 13px;cursor:pointer}
+.aiSuggested button:active{background:var(--accent-soft)}
+.aiChat{display:flex;flex-direction:column;gap:14px;min-height:120px;margin-bottom:14px}
+.aiWelcome{text-align:center;color:var(--ink2);padding:24px 0}
+.aiWelcome p{font-size:var(--t-1);margin:10px 0 0}
+.aiMsg{max-width:88%;padding:11px 14px;border-radius:var(--r-md);font-size:var(--t-2);line-height:1.7;overflow-wrap:break-word}
+.aiMsg.me{align-self:flex-end;background:var(--accent-soft);color:var(--ink)}
+.aiMsg.ai{align-self:flex-start;background:var(--paper);border:1px solid var(--line);color:var(--ink)}
+.aiMsg .aiSrc{display:block;margin-top:8px;padding-top:7px;border-top:1px dashed var(--line);
+  font-size:var(--t-1);color:var(--ink3)}
+.aiMsg .aiJump{display:inline-block;margin-top:8px;font-size:var(--t-1);color:var(--accent-ink);
+  text-decoration:underline;cursor:pointer;border:0;background:none;padding:0;font-family:inherit}
+.aiCompose{display:flex;gap:8px}
+.aiCompose input{flex:1;min-width:0;border:1px solid var(--line);border-radius:var(--r-sm);
+  background:var(--paper);color:var(--ink);font:inherit;font-size:var(--t-2);padding:11px 12px}
+.aiCompose button{border:0;border-radius:var(--r-sm);background:var(--accent-deep);color:#fff;
+  font:inherit;font-size:var(--t-2);font-weight:600;padding:11px 18px;cursor:pointer;white-space:nowrap}
+.aiCompose button[disabled]{background:var(--panel);color:var(--ink3);cursor:default}
+.aiScope{font-size:var(--t-1);color:var(--ink3);line-height:1.8;margin:14px 0 0}
+@media (max-width:400px){.aiMsg{max-width:94%}}
+
 .phPane{padding:56px 6px;text-align:center;color:var(--ink2)}
 .phPane h2{font-family:var(--f-hand);font-weight:400;font-size:clamp(28px,8vw,34px);
   color:var(--ink);margin:0 0 12px}
@@ -367,6 +408,7 @@ body.navCollapsed .navRail .navItem,body.navCollapsed .navRail .navLock{justify-
 /*__DATA__*/
 /*__BOOKS__*/
 /*__WORDS__*/
+/*__QA__*/
 
 var AGE_LABEL = ["0-1 岁", "1-2 岁", "2-3 岁", "3-6 岁"];
 var TERM_CN = /[。！？!?…”"'）)】」』~～]$/;
@@ -1725,6 +1767,7 @@ function navShow(view) {
   if (phone()) { navState.collapsed = true; }
   navApply();
   navSaveState();
+  if (view === "ai" && typeof aiRenderQuota === "function") aiRenderQuota();
   window.scrollTo({top: 0, behavior: "auto"});
 }
 
@@ -1766,6 +1809,159 @@ function navToggleLock() {
   if (navState.locked) navState.collapsed = true; // 锁定即保持收起
   navApply();
   navSaveState();
+}
+
+/* ===== AI 问一问（阶段 0：匿名 + 每日 3 次）=====
+   底稿 QA 来自 build_qa.py（道+法卡片 + 路由话术）。
+   现在走本地匹配：命中卡片给要点+出处，命中路由给固定话术，未命中给兜底。
+   AI_CLOUD 为云端接入预留开关：开启后把命中卡片的 a 作为 context 交给云端模型组织语言；
+   未开通前保持本地模式，不消耗任何积分。 */
+var AI_CLOUD = false;
+var AI_KEY = "aiq.v1";
+
+function aiToday() {
+  var d = new Date();
+  return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2);
+}
+function aiQuotaLoad() {
+  var o = null;
+  try { o = JSON.parse(window.localStorage.getItem(AI_KEY) || "null"); } catch (_) { o = null; }
+  if (!o || o.d !== aiToday() || typeof o.n !== "number") return {d: aiToday(), n: 0};
+  return o;
+}
+function aiQuotaAdd() {
+  var o = aiQuotaLoad();
+  o.d = aiToday(); o.n += 1;
+  try { window.localStorage.setItem(AI_KEY, JSON.stringify(o)); } catch (_) {}
+  return o;
+}
+function aiQuotaLeft() { return Math.max(0, (QA.daily || 3) - aiQuotaLoad().n); }
+function aiRenderQuota() {
+  var left = aiQuotaLeft(), box = byId("aiQuota");
+  if (!box) return;
+  box.textContent = left > 0 ? ("今日还可免费问 " + left + " 次") : "今日 3 次已用完";
+  var input = byId("aiInput"), send = byId("aiSend");
+  if (input) input.disabled = (left <= 0);
+  if (send) send.disabled = (left <= 0);
+}
+
+/* 命中打分：问题与 keys / q / alt 的字面重叠。
+   中文按 2 字词粗切，够首版用；真接 LLM 后由模型做语义理解，这里只提供 context。 */
+var AI_STOP = {怎么:1, 什么:1, 样呀:1, 么样:1, 怎么:1, 的时:1, 是否:1, 可以:1, 这个:1, 那个:1};
+function aiBigram(s) {
+  var t = (s || "").toLowerCase().replace(/[^\u4e00-\u9fff a-z0-9]/g, " ");
+  var out = [], i, segs = t.split(/\s+/);
+  segs.forEach(function (seg) {
+    if (/^[a-z0-9]+$/.test(seg)) { if (seg.length >= 2) out.push(seg); return; }
+    for (i = 0; i + 1 < seg.length; i++) {
+      var g = seg.slice(i, i + 2);
+      if (!AI_STOP[g]) out.push(g);
+    }
+  });
+  return out;
+}
+function aiMatch(q) {
+  var text = q || "", low = text.toLowerCase();
+  // 1) 边界路由优先（句子类 / 规划诊断类）
+  var routes = QA.routes || [];
+  for (var r = 0; r < routes.length; r++) {
+    var rt = routes[r];
+    if (rt.id === "r_unknown") continue;
+    var keys = rt.keys || [];
+    for (var k = 0; k < keys.length; k++) {
+      if (low.indexOf(keys[k].toLowerCase()) >= 0) {
+        return {type: "route", label: rt.label, answer: rt.answer};
+      }
+    }
+  }
+  // 2) 卡片打分
+  var qg = aiBigram(text), qset = {};
+  qg.forEach(function (g) { qset[g] = 1; });
+  var best = null, bestScore = 0;
+  (QA.cards || []).forEach(function (c) {
+    var pool = (c.keys || []).concat([c.q] || [], c.alt || []).join(" ");
+    var pg = aiBigram(pool), score = 0, keyHit = 0;
+    pg.forEach(function (g) { if (qset[g]) score += 1; });
+    // 整词命中才算硬证据；只有 bigram 重叠（如「怎样」「天气」）不算数
+    (c.keys || []).forEach(function (kw) {
+      if (kw.length >= 2 && low.indexOf(kw.toLowerCase()) >= 0) { score += 2; keyHit += 1; }
+    });
+    if (keyHit >= 1 && score >= 3 && score > bestScore) { bestScore = score; best = c; }
+  });
+  if (best) {
+    return {type: "card", card: best, answer: best.a, src: best.src, score: bestScore};
+  }
+  // 3) 兜底
+  var unk = null;
+  routes.forEach(function (rt) { if (rt.id === "r_unknown") unk = rt; });
+  return {type: "unknown", label: unk ? unk.label : "", answer: unk ? unk.answer : "这个问题我底稿里没有可靠依据，建议联系光酱本人。"};
+}
+
+function aiBubble(cls, text, src, jump) {
+  var d = el("div", "aiMsg " + cls);
+  d.textContent = text;
+  if (src) { var s = el("span", "aiSrc", "出处 · " + src); d.appendChild(s); }
+  if (jump) {
+    var b = el("button", "aiJump", "去亲子口语取句 ›");
+    b.type = "button";
+    b.addEventListener("click", function () { navShowPane("speak"); });
+    d.appendChild(b);
+  }
+  return d;
+}
+
+function aiAsk(q) {
+  q = (q || "").trim();
+  if (!q) return;
+  if (aiQuotaLeft() <= 0) { aiBump(QA.quota.replace("{wiki}", QA.wiki || "")); return; }
+  var chat = byId("aiChat"), welcome = byId("aiWelcome");
+  if (welcome) welcome.hidden = true;
+  chat.appendChild(aiBubble("me", q));
+  var m = aiMatch(q);
+  aiQuotaAdd();
+  aiRenderQuota();
+  // 云端接入位：AI_CLOUD 打开后，这里把 m.card.a 作为 context 调用云端模型；
+  // 目前不接云端，直接显示底稿要点，保证本地零成本可用。
+  var ans = m.answer;
+  var jump = (m.type === "route" && m.label && m.label.indexOf("句子") >= 0);
+  chat.appendChild(aiBubble("ai", ans, m.type === "card" ? m.src : "", jump));
+  chat.scrollTop = chat.scrollHeight;
+  // 没命中时给推荐问题，帮用户收敛到有底稿的范围
+  if (m.type === "unknown") aiRenderSuggested(true);
+}
+
+function aiBump(msg) {
+  var chat = byId("aiChat");
+  chat.appendChild(aiBubble("ai", msg));
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function aiRenderSuggested(force) {
+  var box = byId("aiSuggested");
+  if (!box) return;
+  if (force && box.dataset.shown === "1") return;
+  box.innerHTML = "";
+  var picks = ["孩子迟迟不开口怎么办？", "是不是错过了敏感期？", "自然拼读什么时候学？", "英文绘本要不要逐句翻译？"];
+  picks.forEach(function (p) {
+    var b = el("button", "", p); b.type = "button";
+    b.addEventListener("click", function () { aiAsk(p); });
+    box.appendChild(b);
+  });
+  box.dataset.shown = "1";
+}
+
+function initAI() {
+  if (typeof document === "undefined" || !document.body || !document.body.classList ||
+      typeof document.querySelectorAll !== "function" || !byId("aiChat")) return;
+  aiRenderSuggested(false);
+  aiRenderQuota();
+  byId("aiForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var input = byId("aiInput"), q = input.value;
+    if (!q.trim()) return;
+    input.value = "";
+    aiAsk(q);
+  });
 }
 
 function initNav() {
@@ -1840,6 +2036,7 @@ byId("wsClose").addEventListener("click", hideWordSheet);
 byId("wsMask").addEventListener("click", hideWordSheet);
 byId("wsPlay").addEventListener("click", playWordAudio);
 byId("wsAgain").addEventListener("click", playWordAudio);
+initAI();
 initNav();
 </script>
 </body>

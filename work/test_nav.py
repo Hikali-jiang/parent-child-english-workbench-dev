@@ -63,17 +63,21 @@ with sync_playwright() as p:
     assert sh == "E64BGTRYF7", f"sharecode 被改动: {sh}"
     print("切回亲子口语：取句正常、sharecode 保持 ✓")
 
-    # 占位页：经验分享 / 个人中心 / AI 问一问
-    vid = {"share": "viewShare", "me": "viewMe", "ai": "viewAI"}
-    for view, title in (("share", "经验分享"), ("me", "个人中心"), ("ai", "AI 问一问")):
+    # 占位页：经验分享 / 个人中心
+    for view, title in (("share", "经验分享"), ("me", "个人中心")):
         pg.locator("#navOpenBtn").click(); pg.wait_for_timeout(120)
         pg.locator(f"#navRail [data-view='{view}']").click(); pg.wait_for_timeout(200)
-        v = pg.locator("#" + vid[view])
+        v = pg.locator("#view" + view.capitalize())
         assert v.is_visible(), f"{title} 视图没显示"
         assert title in v.inner_text(), f"{title} 标题不对"
         assert "该模块正在准备中，敬请期待" in v.inner_text(), f"{title} 占位文案不对"
-    assert pg.locator("#viewLab").is_hidden(), "进占位页后实操台没隐藏"
-    print("三个占位页：标题与「该模块正在准备中，敬请期待」文案正确 ✓")
+    # AI 问一问已是真实界面（阶段0），不再是占位
+    pg.locator("#navOpenBtn").click(); pg.wait_for_timeout(120)
+    pg.locator("#navRail [data-view='ai']").click(); pg.wait_for_timeout(200)
+    assert pg.locator("#viewAI").is_visible(), "AI 视图没显示"
+    assert pg.locator("#aiChat").count() == 1, "AI 对话区没渲染"
+    assert pg.locator("#viewShare").is_hidden() and pg.locator("#viewMe").is_hidden(), "切视图没互斥"
+    print("两个占位页文案 + AI 真实界面 ✓")
 
     # 回到 lab（选完入口抽屉自动收起）
     pg.locator("#navOpenBtn").click()

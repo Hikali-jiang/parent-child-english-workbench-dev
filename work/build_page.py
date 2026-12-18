@@ -21,6 +21,7 @@ SKILL = WORK  # 开发副本自包含：语料就在本目录
 CORPUS = SKILL / "corpus.csv"
 BOOKS = SKILL / "books.json"   # 飞书「英语带读&拓展」归一化产物，parse_books.py 生成
 WORDS = SKILL / "words.json"   # 带读生词表（词义+音标+音频 id），build_words.py 生成
+QA = SKILL / "qa.json"         # AI 问答底稿（道+法卡片+路由话术），build_qa.py 生成
 FALLBACK = SKILL / "fallback.csv"
 OUT = WORK / "亲子口语工作台.html"
 
@@ -282,6 +283,8 @@ def main():
     html = html.replace("/*__BOOKS__*/", "var BOOKS=" + books + ";")
     words = WORDS.read_text(encoding="utf-8").strip() if WORDS.exists() else '{"w":{}}'
     html = html.replace("/*__WORDS__*/", "var WORDS=" + words + ";")
+    qa = QA.read_text(encoding="utf-8").strip() if QA.exists() else '{"cards":[],"routes":[],"daily":3}'
+    html = html.replace("/*__QA__*/", "var QA=" + qa + ";")
     OUT.write_text(html, encoding="utf-8")
     print(f"scenes={len(scenes)} tags={len(tags)} rows={len(rows)} fallback={len(fb)}")
     print(f"books={len(books)/1024:.0f}KB  words={len(words)/1024:.0f}KB")
