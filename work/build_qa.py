@@ -46,7 +46,7 @@ def main():
         cid, sec, src, q, alt, keys, a = c
         assert cid not in seen, f"重复 id: {cid}"
         seen.add(cid)
-        assert sec in ("道", "法"), f"{cid} sec 错: {sec}"
+        assert sec in ("道", "法", "外"), f"{cid} sec 错: {sec}"
         assert q and a and src, f"{cid} 字段空"
         assert isinstance(alt, list) and isinstance(keys, list), f"{cid} alt/keys 类型错"
         cards.append({
@@ -74,7 +74,7 @@ def main():
     }
     OUT.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")),
                    encoding="utf-8")
-    print(f"卡片 {len(cards)} 条（道 {sum(1 for c in cards if c['sec']=='道')} / 法 {sum(1 for c in cards if c['sec']=='法')}）")
+    print(f"卡片 {len(cards)} 条（道 {sum(1 for c in cards if c['sec']=='道')} / 法 {sum(1 for c in cards if c['sec']=='法')} / 外 {sum(1 for c in cards if c['sec']=='外')}）")
     print(f"覆盖篇目 {len(src_got)}/{len(SRC_EXPECT)}  路由 {len(ROUTES)} 条")
     print(f"-> {OUT}  {OUT.stat().st_size/1024:.1f}KB")
 

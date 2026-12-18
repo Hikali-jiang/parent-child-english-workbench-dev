@@ -65,7 +65,7 @@ with sync_playwright() as p:
     before = pg.locator(".aiMsg.ai").count()
     # 直接调函数验证兜底话术内容
     quota = pg.evaluate("()=>QA.quota.replace('{wiki}', QA.wiki)")
-    assert "3 次" in quota and "知识库" in quota and "feishu" in quota, f"限额话术不对: {quota}"
+    assert "3 次" in quota and "知识库" in quota and "飞书" in quota, f"限额话术不对: {quota}"
     print("限额用完：输入框禁用、话术引导知识库 ✓")
 
     # 6. 切天恢复：把存储日期改成昨天，次数应回满
