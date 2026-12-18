@@ -85,6 +85,11 @@ with sync_playwright() as p:
         pg.wait_for_timeout(300)
         src = pg.evaluate("() => window.wordPlayer && wordPlayer.src")
         assert src and "sharecode=" in src, f"发音 URL 没带 sharecode: {src}"
+        assert ".mp3" in src, f"发音 URL 缺 .mp3 后缀: {src}"
+        import pathlib as _p, urllib.parse as _u
+        fname = _u.urlparse(src).path.rsplit("/", 1)[-1]
+        assert (_p.Path(__file__).resolve().parent.parent / "audio" / "words" / fname).exists(), \
+            f"发音文件不存在: {fname}"
     pg.locator("#wsClose").click()
     pg.wait_for_timeout(150)
     assert pg.locator("#wordSheet").is_hidden(), "词卡没收起"

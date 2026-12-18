@@ -314,7 +314,7 @@ def main():
             cn = ""
         aid = ""
         if speakable and cn:
-            aid = hashlib.md5(w.encode()).hexdigest()[:10]
+            aid = hashlib.md5(w.encode()).hexdigest()[:10] + ".mp3"
             audio[w] = aid + ".mp3"
         words[w] = [ph, cn, aid]
 

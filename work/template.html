@@ -1459,7 +1459,9 @@ function hideWordSheet() {
 function playWordAudio() {
   if (!wordCurrent || !wordCurrent.aid) return;
   if (wordPlayer) { try { wordPlayer.pause(); } catch (_) {} }
-  var url = "audio/words/" + wordCurrent.aid;
+  var file = wordCurrent.aid || "";
+  if (file.toLowerCase().indexOf(".mp3") < 0) file += ".mp3";
+  var url = "audio/words/" + file;
   if (url.indexOf("?") < 0) url += "?sharecode=" + encodeURIComponent(SHARE);
   wordPlayer = new Audio();
   wordPlayer.onerror = function () { toast("发音没加载出来，检查网络后重试"); };
