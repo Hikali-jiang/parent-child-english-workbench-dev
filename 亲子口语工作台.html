@@ -388,7 +388,51 @@ img{max-width:100%;height:auto}
   <feDisplacementMap in="SourceGraphic" in2="t" scale="1.7"
     xChannelSelector="R" yChannelSelector="G"/>
 </filter></defs></svg>
+
+<aside class="navRail" id="navRail" aria-label="主导航">
+  <div class="navBrand">亲子英语智能库</div>
+  <button type="button" class="navItem" data-view="lab" aria-current="page">
+    <span class="navIco" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11"/></svg></span>
+    <span class="navTxt">启蒙实操台</span>
+  </button>
+  <div class="navSub" id="labSub">
+    <button type="button" class="navItem" data-pane="speak" aria-current="page">亲子口语</button>
+    <button type="button" class="navItem" data-pane="book">绘本带读</button>
+  </div>
+  <div class="navSep"></div>
+  <button type="button" class="navItem" data-view="ai">
+    <span class="navIco" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0-6 6c0 2 .8 3.2 2 4.4V16h8v-2.6c1.2-1.2 2-2.4 2-4.4a6 6 0 0 0-6-6z"/><path d="M9 20h6"/></svg></span>
+    <span class="navTxt">AI 问一问</span>
+  </button>
+  <div class="navSep"></div>
+  <button type="button" class="navItem" data-view="share">
+    <span class="navIco" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.6l6.8-4M8.6 13.4l6.8 4"/></svg></span>
+    <span class="navTxt">经验分享</span>
+  </button>
+  <button type="button" class="navItem" data-view="me">
+    <span class="navIco" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg></span>
+    <span class="navTxt">个人中心</span>
+  </button>
+  <div class="navFoot">
+    <button type="button" class="navLock" id="navLock" aria-pressed="false">
+      <span class="navIco" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span>
+      <span class="navTxt" id="navLockTxt">锁定收起</span>
+    </button>
+  </div>
+</aside>
+<button type="button" class="navOpenBtn" id="navOpenBtn" aria-label="展开导航" hidden>☰</button>
+<div class="navRailMask" id="navRailMask" hidden></div>
+
 <div class="wrap">
+
+  <!-- 启蒙实操台：亲子口语 / 绘本带读 两个二级视图 -->
+  <section class="view" id="viewLab" data-view="lab">
+  <div class="labTabs" role="tablist" aria-label="启蒙实操台内切换">
+    <button type="button" id="tabSpeak" data-pane="speak" aria-current="page">亲子口语</button>
+    <button type="button" id="tabBook" data-pane="book">绘本带读</button>
+  </div>
+
+  <div class="pane" id="paneSpeak" data-pane="speak">
 
   <div class="hero">
     <h1>亲子英语智能库</h1>
@@ -415,22 +459,6 @@ img{max-width:100%;height:auto}
   <section class="reportBox" id="reportBox" hidden>
     <div class="pHead"><b>我的练习</b><span>近 7 天</span></div>
     <div class="reportGrid" id="reportGrid"></div>
-  </section>
-
-  <div class="bookBar" id="bookBar">
-    <button type="button" id="bookOpen" aria-controls="bookPanel" aria-expanded="false">
-      <span class="bbIco" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.6C10.5 5.1 8.1 4.5 4.6 4.7v13.1c3.5-.2 5.9.4 7.4 1.9 1.5-1.5 3.9-2.1 7.4-1.9V4.7c-3.5-.2-5.9.4-7.4 1.9z"/><path d="M12 6.6v13.1"/></svg></span>
-      <span class="bbText">绘本带读<span class="bbSub">翻到哪页念哪页，中文提示小字跟着</span></span>
-      <span class="bbGo" id="bookCount"></span>
-    </button>
-  </div>
-  <section class="bookPanel" id="bookPanel" hidden aria-live="polite">
-    <div class="bkTop">
-      <button type="button" class="bkBack" id="bookBack" hidden>‹ 全部主题</button>
-      <button type="button" class="bkClose" id="bookClose">收起</button>
-    </div>
-    <div id="bookList"></div>
-    <div id="bookRead" hidden></div>
   </section>
 
   <nav class="tools" aria-label="常用入口">
@@ -509,6 +537,51 @@ img{max-width:100%;height:auto}
 
   <div class="foot" id="foot"></div>
 
+  </div><!-- /pane speak -->
+
+  <div class="pane" id="paneBook" data-pane="book" hidden>
+    <div class="bookBar" id="bookBar">
+      <button type="button" id="bookOpen" aria-controls="bookPanel" aria-expanded="true">
+        <span class="bbIco" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.6C10.5 5.1 8.1 4.5 4.6 4.7v13.1c3.5-.2 5.9.4 7.4 1.9 1.5-1.5 3.9-2.1 7.4-1.9V4.7c-3.5-.2-5.9.4-7.4 1.9z"/><path d="M12 6.6v13.1"/></svg></span>
+        <span class="bbText">绘本带读<span class="bbSub">按主题挑一本，翻到哪页念哪页</span></span>
+        <span class="bbGo" id="bookCount"></span>
+      </button>
+    </div>
+    <section class="bookPanel" id="bookPanel">
+      <div class="bkTop">
+        <button type="button" class="bkBack" id="bookBack" hidden>‹ 全部主题</button>
+        <button type="button" class="bkClose" id="bookClose">收起</button>
+      </div>
+      <div id="bookList"></div>
+      <div id="bookRead" hidden></div>
+    </section>
+  </div><!-- /pane book -->
+  </section><!-- /view lab -->
+
+  <section class="view" id="viewAI" data-view="ai" hidden>
+    <div class="phPane">
+      <div class="phMark" aria-hidden="true">AI</div>
+      <h2>AI 问一问</h2>
+      <p>该模块正在准备中，敬请期待</p>
+    </div>
+  </section>
+
+  <section class="view" id="viewShare" data-view="share" hidden>
+    <div class="phPane">
+      <div class="phMark" aria-hidden="true">分</div>
+      <h2>经验分享</h2>
+      <p>该模块正在准备中，敬请期待</p>
+    </div>
+  </section>
+
+  <section class="view" id="viewMe" data-view="me" hidden>
+    <div class="phPane">
+      <div class="phMark" aria-hidden="true">我</div>
+      <h2>个人中心</h2>
+      <p>该模块正在准备中，敬请期待</p>
+    </div>
+  </section>
+
   <div class="future">
     <b>智能库还是幼年体，会慢慢长大</b>
     <div class="feedbackBox"><iframe title="写反馈" loading="lazy" src="https://my.feishu.cn/share/base/form/shrcnyMOPFvWTK0NiahvkQTzLDc"></iframe></div>
@@ -531,6 +604,76 @@ img{max-width:100%;height:auto}
 <div class="toast" id="toast"></div>
 
 <style id="booksCss">
+/* ===== 左侧导航外壳 =====
+   只做「切换视图」这一件事：现有各模块 DOM 原封不动搬进对应 view，
+   不碰音频/sharecode/反馈/统计/带读词表。收起状态存 nav.v1，默认手机收起、桌面展开。 */
+body.navShell{padding-left:var(--navW,0px)}
+.navRail{
+  position:fixed;top:0;left:0;bottom:0;z-index:60;width:var(--navW,0px);
+  background:var(--panel);border-right:1px solid var(--line);
+  display:flex;flex-direction:column;gap:2px;
+  padding:18px 10px calc(16px + env(safe-area-inset-bottom));
+  overflow-y:auto;overflow-x:hidden;
+  transition:width .18s var(--ease);
+}
+.navRail[hidden]{display:none}
+.navBrand{font-family:var(--f-hand);font-size:var(--t-3);color:var(--ink);
+  padding:2px 8px 14px;white-space:nowrap;overflow:hidden}
+.navItem{display:flex;align-items:center;gap:10px;width:100%;
+  border:0;border-radius:var(--r-sm);background:none;color:var(--ink);
+  font:inherit;font-size:var(--t-2);font-weight:600;text-align:left;
+  padding:10px 9px;cursor:pointer;white-space:nowrap}
+.navItem[aria-current="page"]{background:var(--accent-soft);color:var(--accent-ink)}
+.navIco{flex:none;width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center}
+.navIco svg{width:20px;height:20px}
+.navTxt{overflow:hidden;text-overflow:ellipsis}
+.navSub{display:flex;flex-direction:column;gap:2px;padding:2px 0 6px}
+.navSub .navItem{font-size:var(--t-1);font-weight:400;padding:8px 9px 8px 41px}
+.navSep{height:1px;background:var(--line);margin:8px 8px}
+.navFoot{margin-top:auto;display:flex;flex-direction:column;gap:6px}
+.navLock{display:flex;align-items:center;gap:10px;width:100%;
+  border:1px solid var(--line);border-radius:var(--r-sm);background:var(--paper);
+  color:var(--ink2);font:inherit;font-size:var(--t-1);
+  padding:9px 9px;cursor:pointer;white-space:nowrap}
+.navLock[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent-ink);border-color:var(--accent)}
+body.navCollapsed .navRail .navTxt,body.navCollapsed .navRail .navBrand,
+body.navCollapsed .navRail .navSub,body.navCollapsed .navRail .navSep{display:none}
+body.navCollapsed .navRail .navItem,body.navCollapsed .navRail .navLock{justify-content:center;padding-left:0;padding-right:0}
+.navOpenBtn{position:fixed;top:calc(12px + env(safe-area-inset-top));left:10px;z-index:61;
+  border:1px solid var(--line);border-radius:var(--r-sm);background:var(--paper);
+  color:var(--accent-ink);font:inherit;font-size:var(--t-2);font-weight:600;
+  width:42px;height:42px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.navOpenBtn[hidden]{display:none}
+.navRailMask{position:fixed;inset:0;z-index:59;background:rgba(44,38,32,.14)}
+.navRailMask[hidden]{display:none}
+/* 视图切换：同一时刻只显示一个 view；非当前 view 连同焦点一起让位 */
+.view[hidden],.pane[hidden]{display:none !important}
+.view,.pane{min-width:0}
+.phPane{padding:56px 6px;text-align:center;color:var(--ink2)}
+.phPane h2{font-family:var(--f-hand);font-weight:400;font-size:clamp(28px,8vw,34px);
+  color:var(--ink);margin:0 0 12px}
+.phPane p{font-size:var(--t-2);line-height:1.8;margin:0;max-width:22em;margin-left:auto;margin-right:auto}
+.phMark{width:52px;height:52px;margin:0 auto 20px;border-radius:50%;
+  background:var(--accent-soft);display:flex;align-items:center;justify-content:center;
+  color:var(--accent-ink);font-family:var(--f-serif);font-size:24px}
+/* 启蒙实操台内的二级切换：亲子口语 / 绘本带读 */
+.labTabs{display:flex;gap:8px;margin:4px 0 16px;border-bottom:1px solid var(--line);padding-bottom:8px}
+.labTabs button{flex:1;border:0;border-radius:var(--r-sm);background:none;color:var(--ink2);
+  font:inherit;font-size:var(--t-2);font-weight:600;padding:9px 6px;cursor:pointer}
+.labTabs button[aria-current="page"]{background:var(--accent-soft);color:var(--accent-ink)}
+@media (min-width:900px){
+  :root{--navW:210px}
+  body.navCollapsed{--navW:58px}
+  .navRailMask{display:none !important}
+}
+@media (max-width:899px){
+  /* 手机是抽屉式覆盖：body 不腾位置，导航浮在内容之上 */
+  body.navShell{padding-left:0}
+  :root{--navW:min(78vw,260px)}
+  body.navCollapsed{--navW:0px}
+  .navRail{box-shadow:4px 0 18px rgba(44,38,32,.08)}
+}
+
 /* ===== 绘本带读（P0）=====
    入口条走「纸面卡片」而不是 reviewBar 那种强调色描边：复习条是催办，带读是随手翻。
    阅读页是长文，字号只用两档：英文 --t-4 一档、中文 --t-1/2 一档，靠颜色和字号分层。 */
@@ -1886,6 +2029,141 @@ function setLookup(on) {
   if (!on) hideWordSheet();
 }
 
+/* ===== 左侧导航外壳 =====
+   只调度「显示哪个 view / 哪个 pane」，不改 any 模块内部逻辑。
+   状态存 nav.v1（仅视图/收起偏好，不含业务数据）；手机抽屉不写 localStorage，
+   避免污染带读「不写 localStorage」的回归断言。 */
+var NAV_KEY = "nav.v1";
+var NAV_VIEWS = ["lab", "ai", "share", "me"];
+var navState = {view: "lab", pane: "speak", collapsed: false, locked: false};
+
+function navLoadState() {
+  var o = null;
+  try { o = JSON.parse(window.localStorage.getItem(NAV_KEY) || "null"); }
+  catch (_) { o = null; }
+  if (o && NAV_VIEWS.indexOf(o.view) >= 0) navState.view = o.view;
+  if (o && (o.pane === "speak" || o.pane === "book")) navState.pane = o.pane;
+  if (o && typeof o.locked === "boolean") navState.locked = o.locked;
+  if (o && typeof o.collapsed === "boolean") navState.collapsed = o.collapsed;
+}
+function navSaveState() {
+  // 手机抽屉的开合不落盘，带读视图因此始终「不写 localStorage」
+  if (phone()) return;
+  try { window.localStorage.setItem(NAV_KEY, JSON.stringify(navState)); }
+  catch (_) {}
+}
+function phone() { return window.innerWidth < 900; }
+
+function navApply() {
+  document.body.classList.toggle("navShell", true);
+  var collapsed = navState.collapsed;
+  document.body.classList.toggle("navCollapsed", collapsed);
+  // 手机抽屉：未展开时隐藏 rail 与 mask，显示汉堡；宽度完全交给 CSS 媒体查询
+  var rail = byId("navRail"), mask = byId("navRailMask"), open = byId("navOpenBtn");
+  if (phone()) {
+    var drawerOpen = !collapsed;
+    rail.hidden = !drawerOpen;
+    mask.hidden = !drawerOpen;
+    open.hidden = drawerOpen;
+  } else {
+    rail.hidden = false;
+    mask.hidden = true;
+    open.hidden = true;
+  }
+  var lock = byId("navLock");
+  lock.setAttribute("aria-pressed", String(navState.locked));
+  byId("navLockTxt").textContent = navState.locked ? "已锁定 · 点开" : "锁定收起";
+}
+
+var NAV_VIEW_IDS = {lab: "viewLab", ai: "viewAI", share: "viewShare", me: "viewMe"};
+function navShow(view) {
+  if (NAV_VIEWS.indexOf(view) < 0) return;
+  navState.view = view;
+  NAV_VIEWS.forEach(function (v) {
+    var el = byId(NAV_VIEW_IDS[v]);
+    if (el) el.hidden = (v !== view);
+  });
+  Array.prototype.forEach.call(document.querySelectorAll(".navRail .navItem[data-view]"), function (b) {
+    if (b.getAttribute("data-view") === view) b.setAttribute("aria-current", "page");
+    else b.removeAttribute("aria-current");
+  });
+  // 手机选完任意入口就收起抽屉，避免挡住内容（锁定态只影响桌面窄栏）
+  if (phone()) { navState.collapsed = true; }
+  navApply();
+  navSaveState();
+  window.scrollTo({top: 0, behavior: "auto"});
+}
+
+function navShowPane(pane) {
+  if (pane !== "speak" && pane !== "book") return;
+  // 切走时停音频、收词卡，避免声音串台
+  stopReading();
+  if (typeof hideWordSheet === "function") hideWordSheet();
+  if (typeof practice !== "undefined" && practice) { byId("practice").hidden = true; practice = null; }
+  navState.pane = pane;
+  navState.view = "lab";
+  byId("paneSpeak").hidden = (pane !== "speak");
+  byId("paneBook").hidden = (pane !== "book");
+  var tabs = document.querySelectorAll(".labTabs button");
+  Array.prototype.forEach.call(tabs, function (b) {
+    if (b.getAttribute("data-pane") === pane) b.setAttribute("aria-current", "page");
+    else b.removeAttribute("aria-current");
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("#labSub .navItem"), function (b) {
+    if (b.getAttribute("data-pane") === pane) b.setAttribute("aria-current", "page");
+    else b.removeAttribute("aria-current");
+  });
+  if (pane === "book") {
+    // 进绘本带读即展开列表，省掉再点一次入口
+    if (byId("bookPanel").hidden) setBookOpen(true);
+  }
+  if (phone()) { navState.collapsed = true; }
+  navApply();
+  navSaveState();
+}
+
+function navToggleCollapse() {
+  navState.collapsed = !navState.collapsed;
+  navApply();
+  navSaveState();
+}
+function navToggleLock() {
+  navState.locked = !navState.locked;
+  if (navState.locked) navState.collapsed = true; // 锁定即保持收起
+  navApply();
+  navSaveState();
+}
+
+function initNav() {
+  // 纯逻辑单测（test_page.js 用 vm 跑脚本、只有 document.body 桩没有 classList）里跳过整个 DOM 初始化
+  if (typeof document === "undefined" || !document.body || !document.body.classList ||
+      typeof document.querySelectorAll !== "function") return;
+  navLoadState();
+  // 手机默认收起、桌面默认展开；只有被锁定/显式收起时才沿用保存的收起态
+  if (phone() && !navState.locked) navState.collapsed = true;
+  if (!phone() && !navState.locked) navState.collapsed = false;
+  Array.prototype.forEach.call(document.querySelectorAll(".navRail [data-view]"), function (b) {
+    b.addEventListener("click", function () { navShow(b.getAttribute("data-view")); });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll(".labTabs [data-pane], #labSub [data-pane]"), function (b) {
+    b.addEventListener("click", function () { navShowPane(b.getAttribute("data-pane")); });
+  });
+  byId("navOpenBtn").addEventListener("click", function () {
+    navState.collapsed = false; navApply(); navSaveState();
+  });
+  byId("navRailMask").addEventListener("click", function () {
+    navState.collapsed = true; navApply(); navSaveState();
+  });
+  byId("navLock").addEventListener("click", function () {
+    navState.locked = !navState.locked;
+    if (navState.locked) navState.collapsed = true;
+    navSaveState(); navApply();
+  });
+  navApply();
+  navShow(navState.view);
+  navShowPane(navState.pane);
+}
+
 /* ---------- 启动 ---------- */
 buildRows();
 initMobile();
@@ -1920,7 +2198,7 @@ document.getElementById("again").addEventListener("click", function () {
 document.getElementById("practiceStart").addEventListener("click", startPractice);
 document.getElementById("copy").addEventListener("click", copyAll);
 renderBookList();
-byId("bookOpen").addEventListener("click", function () { setBookOpen(byId("bookPanel").hidden); });
+byId("bookOpen").addEventListener("click", function () { setBookOpen(true); });
 byId("bookClose").addEventListener("click", function () { setBookOpen(false); });
 byId("bookBack").addEventListener("click", closeBookTheme);
 bindWordLongPress();
@@ -1928,6 +2206,7 @@ byId("wsClose").addEventListener("click", hideWordSheet);
 byId("wsMask").addEventListener("click", hideWordSheet);
 byId("wsPlay").addEventListener("click", playWordAudio);
 byId("wsAgain").addEventListener("click", playWordAudio);
+initNav();
 </script>
 </body>
 </html>

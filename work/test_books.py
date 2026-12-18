@@ -21,15 +21,19 @@ with sync_playwright() as p:
     pg.goto(target, wait_until="domcontentloaded", timeout=30000)
     pg.wait_for_timeout(600)
 
-    # 1. 入口条
+    # 0. 从默认亲子口语视图切到绘本带读（导航改造后两个模块是独立视图）
+    pg.locator("#tabBook").click()
+    pg.wait_for_timeout(300)
+    assert pg.locator("#viewLab").is_visible(), "启蒙实操台视图没显示"
+    assert pg.locator("#paneBook").is_visible(), "绘本带读视图没显示"
+
+    # 1. 入口条（进入绘本视图即展开列表，无需再点入口）
     assert pg.locator("#bookBar").count() == 1, "缺入口条"
     assert pg.locator("#bookBar").is_visible(), "入口条不可见"
     n_theme = pg.locator("#bookCount").inner_text().strip()
     assert n_theme.startswith("19"), f"主题数不对: {n_theme}"
 
-    # 2. 展开 -> 19 个主题
-    pg.locator("#bookOpen").click()
-    pg.wait_for_timeout(300)
+    # 2. 19 个主题已直接铺开
     assert pg.locator("#bookPanel").is_visible(), "面板没展开"
     assert pg.locator(".bkTopic").count() == 19, f"主题卡数不对: {pg.locator('.bkTopic').count()}"
     assert pg.locator("#bookRead").is_hidden(), "未点主题就出现了阅读页"
