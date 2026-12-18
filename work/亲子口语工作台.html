@@ -678,6 +678,15 @@ body.navCollapsed .navRail .navItem,body.navCollapsed .navRail .navLock{justify-
 .aiMsg{max-width:88%;padding:11px 14px;border-radius:var(--r-md);font-size:var(--t-2);line-height:1.7;overflow-wrap:break-word}
 .aiMsg.me{align-self:flex-end;background:var(--accent-soft);color:var(--ink)}
 .aiMsg.ai{align-self:flex-start;background:var(--paper);border:1px solid var(--line);color:var(--ink)}
+.aiMsg.ai .aiBody{white-space:pre-wrap}
+.aiBody .aiLine{margin:0 0 9px}
+.aiBody .aiLine:last-child{margin-bottom:0}
+.aiBody .aiLead{font-weight:600;color:var(--ink)}
+.aiBody .aiNumRow{display:flex;gap:9px;align-items:flex-start;margin:0 0 9px}
+.aiBody .aiNumRow:last-child{margin-bottom:0}
+.aiBody .aiNumBadge{flex:0 0 auto;min-width:19px;height:19px;line-height:19px;text-align:center;
+  border-radius:50%;background:var(--accent-soft);color:var(--accent-deep);font-size:11px;font-weight:700;margin-top:2px}
+.aiBody .aiNumText{flex:1;min-width:0}
 .aiMsg .aiSrc{display:block;margin-top:8px;padding-top:7px;border-top:1px dashed var(--line);
   font-size:var(--t-1);color:var(--ink3)}
 .aiMsg .aiJump{display:inline-block;margin-top:8px;font-size:var(--t-1);color:var(--accent-ink);
@@ -2282,9 +2291,31 @@ function aiMatch(q) {
   return {type: "unknown", label: unk ? unk.label : "", answer: unk ? unk.answer : "这个问题我底稿里没有可靠依据，建议联系光酱本人。"};
 }
 
+// 把纯文本回答按行排版：编号行做成徽标+对齐，段落留间距；不改任何字。
+function aiPolishText(bodyEl, text) {
+  if (!bodyEl) return;
+  bodyEl.textContent = "";
+  if (!text) return;
+  var lines = String(text).split("\n");
+  lines.forEach(function (ln, idx) {
+    if (!ln.trim()) return; // 空行仅作分隔，不占块
+    var m = /^(\s*)(\d{1,2})[\.、\)]\s*(.+)$/.exec(ln);
+    if (m) {
+      var row = el("div", "aiNumRow");
+      row.appendChild(el("span", "aiNumBadge", m[2]));
+      row.appendChild(el("span", "aiNumText", m[3]));
+      bodyEl.appendChild(row);
+    } else {
+      bodyEl.appendChild(el("div", "aiLine", ln));
+    }
+  });
+}
+
 function aiBubble(cls, text, src, jump) {
   var d = el("div", "aiMsg " + cls);
-  d.textContent = text;
+  var body = el("div", "aiBody");
+  d.appendChild(body);
+  if (cls === "ai") aiPolishText(body, text); else body.textContent = text;
   if (src) { var s = el("span", "aiSrc", "出处 · " + src); d.appendChild(s); }
   if (jump) {
     var b = el("button", "aiJump", "去亲子口语取句 ›");
@@ -2332,8 +2363,9 @@ function aiModelId() {
 function aiAskCloud(q, m, chat) {
   var bubble = aiBubble("ai", "", m.src, false);
   chat.appendChild(bubble);
+  var bodyEl = bubble.querySelector(".aiBody");
   var textNode = document.createTextNode("");
-  bubble.insertBefore(textNode, bubble.firstChild); // 显式文本节点，流式追加
+  bodyEl.appendChild(textNode); // 流式期间纯文本追加，pre-wrap 让换行实时可见
   var got = false;
   var sys = (AI_CFG.tone || "") + "\n\n" + (AI_CFG.guard || "");
   var ctx = "【知识库要点】（来自《" + m.src + "》）\n" + m.answer +
@@ -2372,10 +2404,13 @@ function aiAskCloud(q, m, chat) {
         }
       }
       if (!got) { textNode.textContent = m.answer; }
+      // 流式结束统一排版：编号行做徽标、段落留间距（一字不改）
+      aiPolishText(bodyEl, textNode.textContent);
     } catch (err) {
       // 云端失败：保留已生成部分，没有则回落到底稿要点
       if (!got) textNode.textContent = m.answer + "\n（网络原因，先给你底稿要点）";
       else textNode.textContent += "\n（生成中断，以上是部分回答）";
+      aiPolishText(bodyEl, textNode.textContent);
     }
   })();
 }
